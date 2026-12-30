@@ -1,0 +1,5 @@
+[submodule "core/sing-box"]
+	path = core/sing-box
+	url = https://github.com/KaringX/sing-box.git
+	branch = karing_v1.14.10
+	shallow = true
