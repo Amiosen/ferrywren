@@ -1,5 +1,6 @@
 #!/bin/sh
 # Builds macos/build/Ferrywren.app. Needs only Command Line Tools and Go.
+# "./build-app.sh dmg" also packs it into macos/build/Ferrywren.dmg.
 set -eu
 cd "$(dirname "$0")"
 [ -x core/bin/sing-box ] || ./build-core.sh
@@ -12,7 +13,7 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp macos/.build/release/Ferrywren "$app/Contents/MacOS/"
 cp core/bin/sing-box core/bin/fwcore "$app/Contents/Resources/"
 cp -R core/data "$app/Contents/Resources/data"
-cp macos/AppIcon.icns "$app/Contents/Resources/"
+cp macos/AppIcon.icns LICENSE "$app/Contents/Resources/"
 cat > "$app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -29,3 +30,12 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 PLIST
 codesign --force --deep --sign - "$app"
 echo "Built $app"
+
+if [ "${1:-}" = dmg ]; then
+  stage=$(mktemp -d)
+  cp -R "$app" "$stage/"
+  ln -s /Applications "$stage/Applications"
+  hdiutil create -quiet -volname Ferrywren -srcfolder "$stage" -ov -format UDZO macos/build/Ferrywren.dmg
+  rm -rf "$stage"
+  echo "Built macos/build/Ferrywren.dmg"
+fi
